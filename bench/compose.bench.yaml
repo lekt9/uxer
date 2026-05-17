@@ -1,0 +1,72 @@
+# bench/compose.bench.yaml
+#
+# Docker Compose OVERLAY — the ONE sanctioned fork bootstrap.
+#
+# Day-1 finding: the fork compose
+#   openreplay-fork/scripts/docker-compose/docker-compose.yaml
+# references a Kafka broker at  kafka.db.svc.cluster.local:9092  (consumed by
+# sink-openreplay / heuristics-openreplay via their docker-envs/*.env) but
+# defines NO kafka service. This overlay adds exactly that missing broker as a
+# single-node Redpanda (speaks the Kafka wire protocol) and NOTHING else. The
+# fork's own compose file is NEVER modified.
+#
+# Minimal real-detector footprint = 8 fork services + this redpanda:
+#   postgresql  clickhouse  redis  minio  http-openreplay  sink-openreplay
+#   heuristics-openreplay  chalice-openreplay
+#
+# Compose command (Land step only PLANS this; boot is Day 5/6):
+#   docker compose \
+#     -f openreplay-fork/scripts/docker-compose/docker-compose.yaml \
+#     -f bench/compose.bench.yaml \
+#     up -d postgresql clickhouse redis minio \
+#           http-openreplay sink-openreplay heuristics-openreplay \
+#           chalice-openreplay redpanda
+#
+# Network / alias note: the fork declares a single user network
+# `openreplay-net` and every datastore joins it with a
+# *.db.svc.cluster.local alias. This overlay attaches `redpanda` to that SAME
+# network and publishes the alias `kafka.db.svc.cluster.local`, which is the
+# exact host:port (`:9092`) the fork's sink/heuristics env files dial. No fork
+# service needs editing — Compose merges this service into the fork project so
+# the alias resolves on the shared network.
+
+services:
+
+  redpanda:
+    image: redpandadata/redpanda:v24.2.7
+    container_name: redpanda
+    # Single-node dev mode: no Raft quorum, no tiered storage, low memory.
+    command:
+      - redpanda
+      - start
+      - --mode dev-container
+      - --smp 1
+      - --memory 512M
+      - --reserve-memory 0M
+      - --overprovisioned
+      - --node-id 0
+      - --check=false
+      # Internal listener carries the fork's broker traffic. It is advertised
+      # under the alias the fork expects so sink/heuristics resolve it
+      # unchanged on the shared network.
+      - --kafka-addr INTERNAL://0.0.0.0:9092
+      - --advertise-kafka-addr INTERNAL://kafka.db.svc.cluster.local:9092
+    networks:
+      openreplay-net:
+        aliases:
+          # The exact host the fork's docker-envs/*.env point at.
+          - kafka.db.svc.cluster.local
+          - redpanda
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+# Joins the fork-declared external-style network by name. Compose unifies the
+# two -f files into one project, so this is the same `openreplay-net` the fork
+# services attach to. Marked external:false here so a standalone
+# `config`/lint of this overlay alone still resolves; under the real two-file
+# `up` the fork's definition is authoritative and identical.
+networks:
+  openreplay-net:

@@ -1,0 +1,14 @@
+# OpenReplay fork is tracked via its own remote (github.com/lekt9/openreplay), not here
+openreplay-fork/
+
+# node / build output
+demo-app/node_modules/
+demo-app/dist/
+**/node_modules/
+
+# jesus-loop session sidecars (local state, archived by the loop, not an artifact)
+.claude/jesus-loop.*
+
+# bench transient
+bench/.bench-cache/
+*.log

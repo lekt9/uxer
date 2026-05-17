@@ -1,0 +1,35 @@
+# targets/openreplay-ux-harness.yaml
+#
+# self-build target schema for the OpenReplay UX harness.
+#
+# NOTE: improvement_loop.skill (/openreplay-ux-harness-improvement-loop) and
+# fleet.skill (/openreplay-ux-harness-improvement-fleet) DO NOT EXIST YET.
+# They are produced on Day-6 via banger-skill-builder. They are declared here
+# so the target contract is complete and self-build can resolve the loop the
+# moment those skills are baked. Until then the bench (run_bench.sh) is the
+# only thing that moves a lane.
+
+target_id: openreplay-ux-harness
+repo_path: /Users/lekt9/Projects/openreplay-ux-harness/demo-app
+
+test_corpus:
+  path: .evidence-build/openreplay-ux-harness/
+  format: jsonl
+
+bench:
+  pre_command: bash bench/run_bench.sh --phase pre
+  post_command: bash bench/run_bench.sh --phase post
+  ledger_path: .evidence-build/openreplay-ux-harness/convergence.jsonl
+  lane_field: lane_judgement
+
+improvement_loop:
+  # Day-6 banger-skill-builder output — not yet created.
+  skill: /openreplay-ux-harness-improvement-loop
+
+fleet:
+  # Day-6 banger-skill-builder output — not yet created.
+  skill: /openreplay-ux-harness-improvement-fleet
+  default_n: 4
+  max_n: 8
+
+convergence_ledger: ~/.claude/skills/self-build/convergence-openreplay-ux-harness.jsonl

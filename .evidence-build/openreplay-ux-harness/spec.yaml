@@ -1,0 +1,52 @@
+# evidence-build machine spec for openreplay-ux-harness
+# Produced by /autonomous-build-harness L1 INTAKE wave 2026-05-17.
+# Schema: evidence-build. Construction reads this; this wave did not build.
+
+product: openreplay-ux-harness
+problem: >
+  Solve how vibecoded software breaks easily with bad UX. Fork
+  openreplay/openreplay, use its declared telemetry to detect real user
+  frustration, and agentically write PRs via /autonomous-build-harness into the
+  vibecoded app based on those frustrations, with no human in the loop.
+
+repo: /Users/lekt9/Projects/openreplay-ux-harness/demo-app
+repo_status: not_yet_created   # created in the construction wave; primary PR target
+
+sensor_repo: /Users/lekt9/Projects/openreplay-ux-harness/openreplay-fork
+sensor_origin: https://github.com/lekt9/openreplay   # fork of openreplay/openreplay
+sensor_cloned: 2026-05-17
+
+corpus:
+  kind: declared-telemetry-taxonomy
+  source_root: /Users/lekt9/Projects/openreplay-ux-harness/openreplay-fork
+  canonical_enum: frontend/app/types/session/issue.ts:3-13
+  issues_query_surface: api/chalicelib/core/issues/issues_ch.py
+  detectors:
+    - backend/pkg/handlers/web/deadClick.go     # dead_click
+    - backend/pkg/handlers/web/clickRage.go     # click_rage
+  note: >
+    The corpus is OpenReplay's own declared frustration taxonomy on disk, cited
+    to source lines. Not Reddit, not invented. The extractor surfaces only
+    issue types present here.
+
+criteria_path: .evidence-build/openreplay-ux-harness/criteria.md
+ledger_path: .evidence-build/openreplay-ux-harness/convergence.jsonl
+ledger_schema_id: evidence-build
+
+bench: bench/run_bench.sh --phase post
+bench_status: declared_not_runnable   # contract in SPEC.md section 6
+
+route_hint: self-build   # existing codebase + declarative frustration-lane bench
+
+conductor_ledger: ~/.claude/skills/autonomous-build-harness/convergence-openreplay-ux-harness.jsonl
+
+lanes:
+  - lane-01-dead-click
+  - lane-02-click-rage
+  - lane-03-bad-request
+  - lane-04-js-exception
+  - lane-05-mouse-thrash
+
+completion: >
+  Every declared lane green, falsifier VERDICT PROMOTE, no lane failed or
+  regressed, judged over the real read-model. Never a verdict-string compare.

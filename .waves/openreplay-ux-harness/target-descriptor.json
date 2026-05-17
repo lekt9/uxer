@@ -1,0 +1,19 @@
+{
+  "_comment": "L1 INTAKE output for /autonomous-build-harness. Locates/produces the spec; does not decide how to build. Wave 1, 2026-05-17.",
+  "target_id": "openreplay-ux-harness",
+  "problem": "solve how vibecoded breaks easily with bad ux. fork openreplay/openreplay, use its telemetry to understand how users use the product, agentically write PRs via /autonomous-build-harness into vibecoded software based on user frustrations",
+  "repo": "/Users/lekt9/Projects/openreplay-ux-harness/demo-app",
+  "bench": "bench/run_bench.sh --phase post",
+  "criteria_path": "/Users/lekt9/Projects/openreplay-ux-harness/.evidence-build/openreplay-ux-harness/criteria.md",
+  "ledger_path": "/Users/lekt9/Projects/openreplay-ux-harness/.evidence-build/openreplay-ux-harness/convergence.jsonl",
+  "ledger_schema_id": "evidence-build",
+  "route_hint": "self-build",
+  "_intake_notes": {
+    "sensor_repo": "/Users/lekt9/Projects/openreplay-ux-harness/openreplay-fork",
+    "sensor_origin": "https://github.com/lekt9/openreplay",
+    "repo_status": "demo-app not yet created; produced by the construction wave",
+    "bench_status": "declared, not yet runnable",
+    "corpus": "OpenReplay declared frustration taxonomy, cited in criteria.md",
+    "spec": "/Users/lekt9/Projects/openreplay-ux-harness/SPEC.md"
+  }
+}

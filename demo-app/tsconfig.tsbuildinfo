@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/tracker.ts","./src/vite-env.d.ts","./src/triggers/badrequesttrigger.tsx","./src/triggers/clickragetrigger.tsx","./src/triggers/deadclicktrigger.tsx","./src/triggers/jsexceptiontrigger.tsx","./src/triggers/mousethrashtrigger.tsx"],"version":"5.9.3"}
